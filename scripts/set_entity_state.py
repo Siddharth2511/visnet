@@ -10,7 +10,7 @@ from rclpy.executors import MultiThreadedExecutor
 
 from tf2_ros import TransformBroadcaster
 
-from geometry_msgs.msg import Pose
+from geometry_msgs.msg import Pose, PoseStamped
 from ros_gz_interfaces.srv import SetEntityPose
 from ros_gz_interfaces.msg import Entity
 
@@ -123,6 +123,7 @@ class TargetTraj(Node):
         self.pose = Pose()
         
         self.request = SetEntityPose.Request()
+        self.pose_pub = self.create_publisher(PoseStamped, "/drone1/pose", 10)
 
     def traj_callback(self):
         self.elapsed += (self.get_clock().now()-self.time_last).nanoseconds / 1e9
@@ -147,6 +148,18 @@ class TargetTraj(Node):
         if future.done():
             response = future.result()
             print("response: " + response)
+
+        pose_msg = PoseStamped()
+        pose_msg.header.stamp = self.get_clock().now().to_msg()
+        pose_msg.header.frame_id = "qualisys"
+        pose_msg.pose.position.x = self.pose.position.x
+        pose_msg.pose.position.y = self.pose.position.y
+        pose_msg.pose.position.z = self.pose.position.z
+        pose_msg.pose.orientation.x = self.pose.orientation.x
+        pose_msg.pose.orientation.y = self.pose.orientation.y
+        pose_msg.pose.orientation.z = self.pose.orientation.z
+        pose_msg.pose.orientation.w = self.pose.orientation.w
+        self.pose_pub.publish(pose_msg)
 
 def get_traj_data(filename):
     traj_data = np.genfromtxt(filename, delimiter=',') 

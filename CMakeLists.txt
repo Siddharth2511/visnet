@@ -42,6 +42,13 @@ install(DIRECTORY
   scripts
   DESTINATION share/${PROJECT_NAME}
 )
+
+install(PROGRAMS
+  scripts/set_entity_state.py
+  scripts/sim_camera_pose_pub.py
+  scripts/sim_target_pose_pub.py
+  DESTINATION lib/${PROJECT_NAME}
+)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)

@@ -5,26 +5,18 @@ Panels:
     Property Tree Widget:
       Expanded:
         - /Global Options1
-        - /Status1
-        - /camera_01
-        - /camera_11
-        - /camera_21
-        - /camera_31
-      Splitter Ratio: 0.5
-    Tree Height: 210
-  - Class: rviz_common/Selection
-    Name: Selection
-  - Class: rviz_common/Tool Properties
-    Expanded:
-      - /2D Goal Pose1
-      - /Publish Point1
-    Name: Tool Properties
-    Splitter Ratio: 0.5886790156364441
-  - Class: rviz_common/Views
-    Expanded:
-      - /Current View1
-    Name: Views
-    Splitter Ratio: 0.5
+        - /Grid1
+        - /TF1
+        - /PF Path1
+        - /Truth Path1
+        - /Cloud1
+        - /Cloud Cam01
+        - /Cloud Cam11
+        - /Cloud Cam21
+        - /Cloud Cam31
+        - /PF Markers1
+      Splitter Ratio: 0.55
+    Tree Height: 560
   - Class: rviz_common/Time
     Experimental: false
     Name: Time
@@ -33,10 +25,10 @@ Panels:
 Visualization Manager:
   Class: ""
   Displays:
-    - Alpha: 0.5
+    - Alpha: 0.35
       Cell Size: 1
       Class: rviz_default_plugins/Grid
-      Color: 160; 160; 164
+      Color: 120; 120; 130
       Enabled: true
       Line Style:
         Line Width: 0.029999999329447746
@@ -48,69 +40,212 @@ Visualization Manager:
         Y: 0
         Z: 0
       Plane: XY
-      Plane Cell Count: 10
+      Plane Cell Count: 40
       Reference Frame: <Fixed Frame>
       Value: true
-    - Class: rviz_default_plugins/Image
+    - Class: rviz_default_plugins/TF
       Enabled: true
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: camera_0
-      Normalize Range: true
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /camera_0/image
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+      Marker Alpha: 1
+      Marker Scale: 2
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: false
+      Update Interval: 0
       Value: true
-    - Class: rviz_default_plugins/Image
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 25; 255; 0
       Enabled: true
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: camera_1
-      Normalize Range: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.03999999910593033
+      Name: PF Path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /camera_1/image
+        Value: /drone1/path
       Value: true
-    - Class: rviz_default_plugins/Image
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 255; 255
       Enabled: true
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: camera_2
-      Normalize Range: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.029999999329447746
+      Name: Truth Path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 255; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
       Topic:
         Depth: 5
         Durability Policy: Volatile
+        Filter size: 10
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /camera_2/image
+        Value: /drone1/path_truth
       Value: true
-    - Class: rviz_default_plugins/Image
+    - Alpha: 0.95
+      Autocompute Intensity Bounds: false
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: false
+      Axis: Z
+      Channel Name: weight
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: Intensity
+      Decay Time: 0
       Enabled: true
-      Max Value: 1
-      Median window: 5
-      Min Value: 0
-      Name: camera_3
-      Normalize Range: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 0.02
+      Min Color: 80; 0; 0
+      Min Intensity: 0.0
+      Name: Cloud
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 4
+      Size (m): 0.1
+      Style: Points
       Topic:
         Depth: 5
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /camera_3/image
+        Value: /drone1/cloud
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 0.9
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 80; 80
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Name: Cloud Cam0
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.1
+      Style: Points
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /drone1/cloud_camera0
+      Use Fixed Frame: true
+      Value: true
+    - Alpha: 0.9
+      Class: rviz_default_plugins/PointCloud2
+      Color: 70; 255; 70
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Name: Cloud Cam1
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.1
+      Style: Points
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /drone1/cloud_camera1
+      Use Fixed Frame: true
+      Value: true
+    - Alpha: 0.9
+      Class: rviz_default_plugins/PointCloud2
+      Color: 80; 130; 255
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Name: Cloud Cam2
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.1
+      Style: Points
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /drone1/cloud_camera2
+      Use Fixed Frame: true
+      Value: true
+    - Alpha: 0.9
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 180; 60
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Name: Cloud Cam3
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.1
+      Style: Points
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /drone1/cloud_camera3
+      Use Fixed Frame: true
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Marker Topic:
+        Depth: 100
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /visualization_marker_array
+      Name: PF Markers
+      Namespaces:
+        pf_particles: true
+        pf_particles_cam0: true
+        pf_particles_cam1: true
+        pf_particles_cam2: true
+        pf_particles_cam3: true
+      Queue Size: 100
       Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
-    Fixed Frame: map
+    Fixed Frame: qualisys
     Frame Rate: 30
   Name: root
   Tools:
@@ -121,31 +256,6 @@ Visualization Manager:
     - Class: rviz_default_plugins/FocusCamera
     - Class: rviz_default_plugins/Measure
       Line color: 128; 128; 0
-    - Class: rviz_default_plugins/SetInitialPose
-      Covariance x: 0.25
-      Covariance y: 0.25
-      Covariance yaw: 0.06853891909122467
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /initialpose
-    - Class: rviz_default_plugins/SetGoal
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /goal_pose
-    - Class: rviz_default_plugins/PublishPoint
-      Single click: true
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /clicked_point
   Transformation:
     Current:
       Class: rviz_default_plugins/TF
@@ -153,7 +263,7 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 14.049280166625977
+      Distance: 24
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
@@ -162,40 +272,21 @@ Visualization Manager:
       Focal Point:
         X: 0
         Y: 0
-        Z: 0
+        Z: 1.2
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 1.0353977680206299
+      Pitch: 0.95
       Target Frame: <Fixed Frame>
       Value: Orbit (rviz)
-      Yaw: 0.4453931450843811
+      Yaw: 0.8
     Saved: ~
 Window Geometry:
-  Displays:
-    collapsed: false
-  Height: 1376
+  Height: 1000
   Hide Left Dock: false
-  Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd000000040000000000000337000004c6fc020000000afb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073000000003b0000010d000000c700fffffffb0000001000630061006d006500720061005f0030010000003b000002420000002800fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000001000630061006d006500720061005f003101000002830000027e0000002800ffffff0000000100000333000004c6fc0200000005fb0000001000630061006d006500720061005f0032010000003b000002600000002800fffffffb0000001000630061006d006500720061005f003301000002a1000002600000002800fffffffb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073000000003d000002b0000000a000fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e1000001970000000300000d260000003efc0100000002fb0000000800540069006d0065010000000000000d260000025300fffffffb0000000800540069006d00650100000000000004500000000000000000000006b0000004c600000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
-  Selection:
-    collapsed: false
-  Time:
-    collapsed: false
-  Tool Properties:
-    collapsed: false
-  Views:
-    collapsed: false
-  Width: 3366
-  X: 74
-  Y: 27
-  camera_0:
-    collapsed: false
-  camera_1:
-    collapsed: false
-  camera_2:
-    collapsed: false
-  camera_3:
-    collapsed: false
+  Hide Right Dock: true
+  Width: 1700
+  X: 80
+  Y: 40

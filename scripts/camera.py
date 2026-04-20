@@ -12,22 +12,26 @@ def hom2cart(coord):
     return coord
 
 class Camera:
-    def __init__(self, K, pose):
+    def __init__(self, K, pose, image_size=(1600, 1200)):
         self.K = K
         self.T_cam = pose
+        self.image_width = int(image_size[0])
+        self.image_height = int(image_size[1])
 
         self.range = 25 # meters
         self.fov = np.deg2rad(90) #degrees, both directions
-        self.bound = 2000
 
     def update_pose(self, pose):
-        self.pose = pose
+        self.T_cam = pose
     
     def _project_points(self, points):
         # points shape should be (3, n)
         points_h = np.vstack([points, np.ones((1,points.shape[1]))])
         points_fcam = self.T_cam.M @ points_h
-        points_fcam = points_fcam[0:3, :] / points_fcam[2, :]
+        depth = points_fcam[2, :]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            points_fcam = points_fcam[0:3, :] / depth
+        points_fcam[:, depth <= 1e-6] = np.nan
         pix_pts = self.K @ points_fcam
         return pix_pts[0:2, :]
     
@@ -36,7 +40,9 @@ class Camera:
         !!!Should not be used directly in estimation!!!
         target_pos: (n, 3)
         """
-        dist =  np.linalg.norm(target_pos-self.T_cam.c, axis=1)
+        # In this SE3 representation, c is already camera center in world frame.
+        cam_center_world = self.T_cam.c
+        dist = np.linalg.norm(target_pos - cam_center_world, axis=1)
         return dist
     
     def get_bearing(self, target_pos):
@@ -46,8 +52,14 @@ class Camera:
         """        
         bearing = self._project_points(target_pos)
         
-        mask = (bearing > 0) & (bearing < self.bound)
-        mask = mask[0] & mask[1] # True if within bound, False if out of bound
+        mask = (
+            np.isfinite(bearing[0])
+            & np.isfinite(bearing[1])
+            & (bearing[0] >= 0.0)
+            & (bearing[0] < self.image_width)
+            & (bearing[1] >= 0.0)
+            & (bearing[1] < self.image_height)
+        )
         indices = np.where(mask==False)[0] # Find the indices of target that are out of bound
         
         # n = bearing.shape[1]
@@ -71,27 +83,34 @@ class Camera:
         dist_mask = dist > self.range
         oor_indices = np.where(dist_mask==True) # find targets that are out of range
 
-        labels[oob_indices] = -1
-        labels[oor_indices] = -1
-        msmts = np.vstack([bearing, labels])
+        # Never mutate caller-owned labels (PF particle state can alias this array).
+        labels_out = np.array(labels, copy=True)
+        labels_out[oob_indices] = -1
+        labels_out[oor_indices] = -1
+        msmts = np.vstack([bearing, labels_out])
 
         return msmts.T  
 
 class CamGroup():
-    def __init__(self, cam_params, cam_poses):
+    def __init__(self, cam_params, cam_poses, image_sizes=None):
         self.n_cams = len(cam_poses)
         self.cam_params = cam_params
         self.cam_poses = cam_poses
+        if image_sizes is None:
+            image_sizes = [(1600, 1200)] * self.n_cams
 
         self.cam_nodes = []
         for i in range(self.n_cams):
-            self.cam_nodes.append(Camera(self.cam_params[i], self.cam_poses[i]))
+            self.cam_nodes.append(Camera(self.cam_params[i], self.cam_poses[i], image_sizes[i]))
 
     def get_group_measurement(self, targets, labels):
         z = []
         for node in self.cam_nodes:
-            z.append(node.get_measurement(targets, labels))    
+            # Each camera gets its own copy to avoid cross-camera label contamination.
+            z.append(node.get_measurement(targets, np.array(labels, copy=True)))
         return z
     
     def update_poses(self, poses):
-        pass
+        self.cam_poses = poses
+        for i, pose in enumerate(poses):
+            self.cam_nodes[i].update_pose(pose)

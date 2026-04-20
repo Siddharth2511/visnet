@@ -30,11 +30,21 @@ def generate_launch_description():
 
     # Image Bridge
     camera_images = [f'camera_{i}/image' for i in range(4)]
-    
     bridge = Node(
         package='ros_gz_image',
         executable='image_bridge',
         arguments=camera_images,
+        output='screen'
+    )
+
+    camera_infos = [
+        f'/camera_{i}/info@sensor_msgs/msg/CameraInfo@gz.msgs.CameraInfo'
+        for i in range(4)
+    ]
+    camera_info_bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=camera_infos,
         output='screen'
     )
 
@@ -47,5 +57,6 @@ def generate_launch_description():
 
     return LaunchDescription([
         bridge,
+        camera_info_bridge,
         param_bridge,
     ])
