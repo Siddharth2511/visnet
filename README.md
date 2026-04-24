@@ -87,6 +87,11 @@ ros2 launch visnet sim.launch.py \
 - [`scripts/vis_debug_markers.py`](scripts/vis_debug_markers.py): publishes RViz markers for camera axes, estimated rays, and particle clouds
 - [`scripts/generate_ivv_world.py`](scripts/generate_ivv_world.py): creates a generated SDF world for IVV camera layout experiments
 
+## Upstream credit
+
+- This branch builds on prior `visnet` work by Zhanpeng Yang (`zp-yang`).
+- If you share this repository, keep the commit history and the upstream reference so the original development lineage remains visible.
+
 ## Notes
 
 - The repo currently includes simulation assets needed to reproduce the scene and target models.
