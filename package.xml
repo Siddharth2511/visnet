@@ -3,7 +3,7 @@
 <package format="3">
   <name>visnet</name>
   <version>0.0.0</version>
-  <description>Multi-camera UAV simulation and tracking utilities for ROS 2 Humble and Gazebo Garden.</description>
+  <description>Multi-camera UAV simulation and tracking utilities for ROS 2 Jazzy and Gazebo Harmonic.</description>
   <maintainer email="yang2zhanpeng@gmail.com">zpyang</maintainer>
   <license>Proprietary</license>
 
@@ -15,6 +15,12 @@
   <depend>rclcpp</depend>
   <depend>std_msgs</depend>
   <depend>sensor_msgs</depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_image</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
   <depend>geometry_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>ros_gz_interfaces</depend>

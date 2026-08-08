@@ -1,4 +1,4 @@
-#!/usr/bin/
+#!/usr/bin/env bash
 gz service -s /world/purdue/set_pose \
 --reqtype gz.msgs.Pose \
 --reptype gz.msgs.Boolean \

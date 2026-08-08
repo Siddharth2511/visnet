@@ -45,6 +45,7 @@ def generate_launch_description():
     )
 
     world_sdf = LaunchConfiguration('world_sdf')
+    use_world_rig = LaunchConfiguration('use_world_rig')
     layout_radius = LaunchConfiguration('layout_radius')
     camera_height = LaunchConfiguration('camera_height')
     look_at_x = LaunchConfiguration('look_at_x')
@@ -134,6 +135,7 @@ def generate_launch_description():
         package='visnet',
         executable='sim_camera_pose_pub.py',
         parameters=[{
+            'use_world_rig': ParameterValue(use_world_rig, value_type=bool),
             'layout_radius': ParameterValue(layout_radius, value_type=float),
             'layout_height': ParameterValue(camera_height, value_type=float),
             'look_at_x': ParameterValue(look_at_x, value_type=float),
@@ -177,12 +179,13 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
-        set_gz_resource_path,
-        gz_sim,
         DeclareLaunchArgument('rviz', default_value='true',
                               description='Open RViz.'),
         DeclareLaunchArgument('world_sdf', default_value='purdue.sdf',
                               description='World SDF path or resource name.'),
+        DeclareLaunchArgument('use_world_rig', default_value='true',
+            description='Publish the true purdue.sdf camera extrinsics (recommended); '
+                        'false = legacy configurable look-at layout below'),
         DeclareLaunchArgument('layout_radius', default_value='6.0',
                               description='Camera square half-width in meters.'),
         DeclareLaunchArgument('camera_height', default_value='10.0',
@@ -207,6 +210,8 @@ def generate_launch_description():
                               description='Trajectory Z amplitude.'),
         DeclareLaunchArgument('target_angular_rate', default_value='0.45',
                               description='Trajectory angular rate in rad/s.'),
+        set_gz_resource_path,
+        gz_sim,
         bridge,
         camera_info_bridge,
         service_bridge,

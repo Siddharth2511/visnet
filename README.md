@@ -1,53 +1,39 @@
 # visnet
 
-`visnet` is a ROS 2 package for multi-camera UAV simulation, observation, and tracking in an urban scene. The current branch focuses on ROS 2 Humble + Gazebo Garden workflows, including simulated camera pose publication, moving target generation, particle-filter tracking, and RViz debugging utilities.
+`visnet` is a ROS 2 package for multi-camera UAV simulation, observation, and tracking in an urban scene: four fixed cameras around a Gazebo Purdue-campus world watch a drone (and a bird) fly configurable trajectories, with per-camera images, camera info, and camera/target poses published over ROS 2.
+
+Validated setup: **Ubuntu 24.04 + ROS 2 Jazzy** with the Gazebo it ships (Harmonic) via binary `ros_gz`.
+
+![Four camera views with the drone and bird marked by projecting their published poses through the published camera extrinsics](docs/four_camera_views.png)
+
+*All four camera views from one `sim.launch.py` run. The circles are not hand-drawn: each target's `/drone1/pose` / `/bird1/pose` is projected through the published `/cameraN/pose` extrinsics and the camera intrinsics — the marks landing on the rendered targets is the geometric consistency check.*
+
+![Top-down layout: the purdue.sdf camera rig and default target trajectories](docs/layout_topdown.png)
 
 ## What this branch contains
 
-- Gazebo Garden simulation launch files for full and headless runs
-- Four-camera layout generation around a configurable target region
-- Simulated drone and bird targets for tracking experiments
-- Particle-filter tracking utilities driven by per-camera bounding boxes
-- RViz/debug marker tools for inspecting poses, rays, and particle clouds
-- World-generation tooling for IVV-style camera layouts
-
-## Repository layout
-
-- [`launch/`](launch): ROS 2 launch files for simulation, bridge setup, and headless runs
-- [`models/`](models): Gazebo models, including the Purdue environment, X500 drone, and eagle target
-- [`worlds/`](worlds): SDF world assets
-- [`scripts/`](scripts): tracking, simulation, and helper scripts
-- [`camera_info/`](camera_info): calibration, intrinsic, and mocap pose data
-- [`config/`](config): RViz configuration for simulation visualization
+- Gazebo simulation launch files for full (`sim.launch.py`) and headless (`sim_headless.launch.py`) runs
+- The Purdue-campus world `worlds/purdue.sdf` with a fixed four-camera rig: cameras at (±10, ±10, 10) m, yaw-only orientations (−2.35 / −0.78 / +0.78 / +2.35 rad), horizontal optical axes, 640×480 @ 30 Hz, hfov 1.5 rad (fx = fy ≈ 343.5 px)
+- Simulated drone (X500) and bird (eagle) targets flying Lissajous figure-8 trajectories
+- Camera pose publication matching the rendered rig (see below), particle-filter tracking utilities, RViz/debug marker tools
+- World-generation tooling (`scripts/generate_ivv_world.py`) for custom camera layouts
 
 ## Requirements
 
-- Ubuntu with ROS 2 Humble sourced
-- Gazebo Garden with `ros_gz` integration available
-- Python packages used by the tracking/debug scripts:
-  - `numpy`
-  - `opencv-python` / `python3-opencv`
-  - `PyYAML`
-- ROS interfaces used by the package:
-  - `geometry_msgs`
-  - `nav_msgs`
-  - `ros_gz_interfaces`
-  - `sensor_msgs`
-  - `tf2_ros`
-  - `vision_msgs`
-  - `visualization_msgs`
+Ubuntu 24.04 with ROS 2 Jazzy sourced, plus:
 
-If a matching `ros_gz` binary installation is not available for your setup, build `ros_gz` from source:
+```bash
+sudo apt install ros-jazzy-desktop ros-jazzy-ros-gz ros-jazzy-rqt-image-view \
+                 python3-numpy python3-opencv python3-yaml
+```
 
-- <https://github.com/gazebosim/ros_gz>
+(Gazebo Harmonic comes with `ros-jazzy-ros-gz` — no separate Gazebo install or source build needed.)
 
 ## Build
 
-Clone the package into a ROS 2 workspace and build with `colcon`:
-
 ```bash
-cd ~/visnet_ws/src
-git clone <repo-url> visnet
+mkdir -p ~/visnet_ws/src && cd ~/visnet_ws/src
+git clone https://github.com/Siddharth2511/visnet.git visnet
 cd ..
 colcon build --packages-select visnet
 source install/setup.bash
@@ -55,37 +41,62 @@ source install/setup.bash
 
 ## Quick start
 
-Run the full simulation with RViz:
-
 ```bash
-ros2 launch visnet sim.launch.py
+ros2 launch visnet sim.launch.py            # Gazebo + RViz
+ros2 launch visnet sim_headless.launch.py   # no GUI
 ```
 
-Run the headless simulation:
+You should see the Purdue world with the drone flying a loop. Verify:
 
 ```bash
-ros2 launch visnet sim_headless.launch.py
+ros2 topic list
+# /camera_0..3/image        rendered 640x480 frames
+# /camera_0..3/info         CameraInfo (intrinsics)
+# /camera0..3/pose          camera extrinsics in the world frame (note: no underscore)
+# /drone1/pose /bird1/pose  target poses (ground truth)
+
+ros2 run rqt_image_view rqt_image_view      # pick /camera_0/image
+ros2 topic echo /camera0/pose --once        # one camera extrinsic
 ```
 
-Common launch arguments:
+## Camera extrinsics
+
+`/cameraN/pose` publishes the **true rendered camera poses** — the `worlds/purdue.sdf` rig, including each camera's `[0.1, 0.05, 0.05]` link offset — as optical-frame poses (z = boresight, x = image right, y = image down). This is the default (`use_world_rig:=true`), so images, camera info, and published extrinsics are mutually consistent out of the box.
+
+The legacy configurable look-at layout is still available for pose-publication experiments:
 
 ```bash
-ros2 launch visnet sim.launch.py \
-  layout_radius:=6.0 \
-  camera_height:=10.0 \
-  look_at_z:=1.4 \
-  target_amp_x:=1.8 \
-  target_amp_y:=1.2 \
-  target_angular_rate:=0.45
+ros2 launch visnet sim.launch.py use_world_rig:=false \
+  layout_radius:=6.0 camera_height:=10.0 look_at_z:=1.4
 ```
+
+but note it changes only the *published* poses — the rendering cameras are fixed in `worlds/purdue.sdf`. To render a different camera layout, generate a world with `scripts/generate_ivv_world.py`.
+
+Target trajectory arguments (drone): `target_amp_x` 1.8, `target_amp_y` 1.2, `target_angular_rate` 0.45 rad/s, `target_altitude` 1.4, `target_vertical_amp` 0.2 — a 1:2 Lissajous figure-8, period ≈ 14 s. The bird flies the same default trajectory offset +3 m in x.
+
+## Repository layout
+
+- [`launch/`](launch): simulation, bridge, and headless launch files
+- [`worlds/`](worlds): SDF worlds, including `purdue.sdf` (the four-camera rig)
+- [`models/`](models): Purdue environment, X500 drone, eagle target
+- [`scripts/`](scripts): tracking, simulation, and helper scripts
+- [`camera_info/`](camera_info): **real-hardware** calibrations (1600×1200) — these describe the physical PURT cameras, *not* the 640×480 sim cameras
+- [`config/`](config): RViz configuration
+- [`docs/`](docs): README figures; `make_layout_figure.py` regenerates the layout figure (the four-view composite is captured from a live run)
 
 ## Main scripts
 
-- [`scripts/sim_camera_pose_pub.py`](scripts/sim_camera_pose_pub.py): publishes the simulated 4-camera poses and TF frames
+- [`scripts/sim_camera_pose_pub.py`](scripts/sim_camera_pose_pub.py): publishes the 4-camera poses and TF frames (world rig by default)
 - [`scripts/sim_target_pose_pub.py`](scripts/sim_target_pose_pub.py): drives the drone or bird target along a configurable trajectory and mirrors that pose into Gazebo
-- [`scripts/pf_track.py`](scripts/pf_track.py): particle-filter tracker that fuses per-camera bounding boxes into a 3D target estimate
-- [`scripts/vis_debug_markers.py`](scripts/vis_debug_markers.py): publishes RViz markers for camera axes, estimated rays, and particle clouds
-- [`scripts/generate_ivv_world.py`](scripts/generate_ivv_world.py): creates a generated SDF world for IVV camera layout experiments
+- [`scripts/pf_track.py`](scripts/pf_track.py): particle-filter tracker fusing per-camera bounding boxes (needs the external `lienp` package — not included)
+- [`scripts/vis_debug_markers.py`](scripts/vis_debug_markers.py): RViz markers for camera axes, rays, particle clouds
+- [`scripts/generate_ivv_world.py`](scripts/generate_ivv_world.py): generates SDF worlds for custom camera layouts
+
+## Known quirks
+
+- Target trajectories are driven by wall-clock time, so two runs are not comparable frame-for-frame.
+- The bird's default path is the drone's path shifted +3 m in x (constant separation).
+- Image topics are `camera_0/...` (underscore); pose topics and TF frames are `camera0/...` (no underscore).
 
 ## Upstream credit
 
@@ -94,5 +105,5 @@ ros2 launch visnet sim.launch.py \
 
 ## Notes
 
-- The repo currently includes simulation assets needed to reproduce the scene and target models.
+- The repo includes the simulation assets needed to reproduce the scene and target models.
 - A standalone repository `LICENSE` file has not been added yet. Until that is finalized, treat reuse and redistribution as needing explicit permission from the repository owner(s).

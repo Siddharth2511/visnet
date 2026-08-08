@@ -50,34 +50,67 @@ def look_at_rotation(camera_pos: np.ndarray, target_pos: np.ndarray) -> np.ndarr
     return np.column_stack([x_axis, y_axis, z_axis])
 
 
+# The four rendering cameras hardcoded in worlds/purdue.sdf: model pose
+# (x, y, z, yaw) plus the camera link offset expressed in the model frame.
+# The published pose is the optical frame (z = boresight, x = image right,
+# y = image down); the boresight is horizontal (yaw-only models).
+WORLD_RIG = {
+    "camera0": (10.0, 10.0, 10.0, -2.35),
+    "camera1": (-10.0, 10.0, 10.0, -0.78),
+    "camera2": (-10.0, -10.0, 10.0, 0.78),
+    "camera3": (10.0, -10.0, 10.0, 2.35),
+}
+WORLD_RIG_LINK_OFFSET = np.array([0.1, 0.05, 0.05], dtype=float)
+
+
+def world_rig_pose(x, y, z, yaw):
+    c, s = np.cos(yaw), np.sin(yaw)
+    Rz = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    pos = np.array([x, y, z], dtype=float) + Rz @ WORLD_RIG_LINK_OFFSET
+    forward = np.array([c, s, 0.0])
+    right = np.array([s, -c, 0.0])
+    down = np.array([0.0, 0.0, -1.0])
+    R_wc = np.column_stack([right, down, forward])
+    return pos, R_wc
+
+
 class SimCameraPosePublisher(Node):
     def __init__(self):
         super().__init__("sim_camera_pose_pub")
 
+        self.declare_parameter("use_world_rig", True)
         self.declare_parameter("layout_radius", 6.0)
         self.declare_parameter("layout_height", 10.0)
         self.declare_parameter("look_at_x", 0.0)
         self.declare_parameter("look_at_y", 0.0)
         self.declare_parameter("look_at_z", 1.4)
 
-        r = float(self.get_parameter("layout_radius").value)
-        h = float(self.get_parameter("layout_height").value)
-        target = np.array([
-            float(self.get_parameter("look_at_x").value),
-            float(self.get_parameter("look_at_y").value),
-            float(self.get_parameter("look_at_z").value),
-        ], dtype=float)
-
-        layout = {
-            "camera0": np.array([r, r, h], dtype=float),
-            "camera1": np.array([-r, r, h], dtype=float),
-            "camera2": np.array([-r, -r, h], dtype=float),
-            "camera3": np.array([r, -r, h], dtype=float),
-        }
+        if bool(self.get_parameter("use_world_rig").value):
+            layout = {
+                name: world_rig_pose(*model_pose)
+                for name, model_pose in WORLD_RIG.items()
+            }
+        else:
+            r = float(self.get_parameter("layout_radius").value)
+            h = float(self.get_parameter("layout_height").value)
+            target = np.array([
+                float(self.get_parameter("look_at_x").value),
+                float(self.get_parameter("look_at_y").value),
+                float(self.get_parameter("look_at_z").value),
+            ], dtype=float)
+            positions = {
+                "camera0": np.array([r, r, h], dtype=float),
+                "camera1": np.array([-r, r, h], dtype=float),
+                "camera2": np.array([-r, -r, h], dtype=float),
+                "camera3": np.array([r, -r, h], dtype=float),
+            }
+            layout = {
+                name: (pos, look_at_rotation(pos, target))
+                for name, pos in positions.items()
+            }
 
         self.camera_pose_defs = {}
-        for name, pos in layout.items():
-            R_wc = look_at_rotation(pos, target)
+        for name, (pos, R_wc) in layout.items():
             qx, qy, qz, qw = rot_to_quat_xyzw(R_wc)
             self.camera_pose_defs[name] = (
                 float(pos[0]),
